@@ -12,6 +12,7 @@ function updateManager(){
  }
  document.querySelectorAll('[data-call]').forEach(a=>a.href='tel:'+m.phone);
  document.querySelector('[data-who]').textContent=m.with;
+ $('recipient').textContent='@'+m.telegram;
  $('send-telegram').href='https://t.me/'+m.telegram;
 }
 $('menu-toggle').onclick=()=>{const open=$('menu-toggle').getAttribute('aria-expanded')!=='true';$('menu-toggle').setAttribute('aria-expanded',open);$('site-menu').classList.toggle('open',open);};
@@ -36,6 +37,7 @@ function clearDraft(){
 }
 function updateDates(){f.dateFrom.min=todayMoscow();f.dateTo.min=f.dateFrom.value||f.dateFrom.min}
 form.addEventListener('input',clearDraft);
+form.addEventListener('invalid',ev=>{if(ev.target.closest('details'))ev.target.closest('details').open=true},true);
 f.children.addEventListener('input',updateChildren);
 f.manager.addEventListener('change',updateManager);
 f.dateFrom.addEventListener('change',updateDates);
@@ -46,7 +48,7 @@ form.addEventListener('submit',ev=>{
  d.flexible=f.flexible.checked;
  const error=validateRequest(d,todayMoscow(),false);
  if(error){form.querySelector('details').open=true;$('request-status').textContent=error;return}
- if(!d.destination.trim()&&!d.wishes.trim()){$('request-status').textContent='Укажите направление или пожелания к поездке.';f.destination.focus();return}
+ if(!d.destination.trim()&&!d.wishes.trim()&&!d.dateFrom&&!d.budget){$('request-status').textContent='Укажите направление или пожелания к поездке.';f.destination.focus();return}
  if(form.dataset.id&&d.destination.trim()===form.dataset.name){
   d.offerId=form.dataset.id;
   d.offerName=form.dataset.name;
@@ -66,6 +68,17 @@ form.addEventListener('submit',ev=>{
 $('copy-request').onclick=async()=>{try{await navigator.clipboard.writeText($('request-text').value);$('request-status').textContent='Текст скопирован. Откройте Telegram, вставьте и отправьте его менеджеру.';}catch{$('request-text').focus();$('request-text').select();$('request-status').textContent='Выделен текст — скопируйте его вручную.';}};
 
 updateChildren();updateContactType();updateManager();updateDates();
+if(typeof navigator.share==='function'){
+ $('native-share').hidden=false;
+ $('share-request').onclick=async()=>{
+  try{
+   await navigator.share({text:$('request-text').value});
+   $('request-status').textContent='Проверьте отправку в выбранном приложении.';
+  }catch(err){
+   $('request-status').textContent=err.name==='AbortError'?'Выбор отменён. Текст сохранён на странице.':'Не удалось открыть меню. Скопируйте текст и откройте чат.';
+  }
+ };
+}
 form.hidden=false;
 if('IntersectionObserver' in window){
  const obs=new IntersectionObserver(rows=>document.body.classList.toggle('form-visible',rows.some(row=>row.isIntersecting)));
@@ -90,7 +103,7 @@ if(thumbs.length){
  const share=document.querySelector('.share');
  share.hidden=false;
  share.onclick=async()=>{
-  const url=location.origin+location.pathname;
+  const url=document.querySelector('link[rel=canonical]').href;
   try{await navigator.clipboard.writeText(url);$('shared').textContent='Ссылка скопирована.'}
   catch{$('shared').textContent=url}
  };
