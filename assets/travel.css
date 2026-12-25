@@ -59,3 +59,12 @@ body.vi-noimg .trip-cols{display:block}
 @media(max-width:600px){.tours-grid,.field-grid{grid-template-columns:minmax(0,1fr)}.card-link .tour-footer{flex-direction:row;align-items:center}.card-link .tour-btn{width:auto}.sec-title{font-size:2rem}.request-section,.trip-page,.country,#tours{padding-inline:16px}.request-form{padding:1rem}.hero-restored .hero-sub{font-size:.93rem;margin-bottom:1.5rem}.hero-restored .hero-actions{gap:.75rem}.hero-restored .hero-actions a{padding-inline:.9rem}.hero-formats{margin-top:1.4rem}.hero-formats .format-top,.hero-formats .format-lux{font-size:1rem}}
 @media(max-width:380px){.site-header .logo-icon{display:none}.logo-text{font-size:1rem}.site-header nav{padding-inline:10px}.menu-toggle{padding-inline:.6rem}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Keep the contact action inside the mobile menu and off the reading area. */
+.request-menu-item,body>.mobile-contact{display:none}
+@media(max-width:760px){
+  .site-header nav ul.open{max-height:calc(100dvh - 74px);overflow-y:auto}
+  .request-menu-item{display:block;width:100%}
+  .request-menu-item .mobile-contact{display:flex;position:static;justify-content:center;color:#fff;box-shadow:none;margin:.4rem auto;padding:.75rem 1rem;min-height:44px}
+  .request-menu-item .mobile-contact:hover{color:white}
+}
