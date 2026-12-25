@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://travel-academy.online/sitemap.xml

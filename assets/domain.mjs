@@ -22,6 +22,7 @@ export function validateRequest(data,today=todayMoscow(),delivery=false){
  if(!Number.isInteger(adults)||adults<1||adults>20)return 'Укажите число взрослых от 1 до 20.';
  if(!Number.isInteger(children)||children<0||children>10)return 'Укажите число детей от 0 до 10.';
  if(children>0&&!String(data.childAges||'').trim())return 'Укажите возраст детей на момент поездки.';
+ if(children){const ages=String(data.childAges).split(/[,;\sи]+/i).filter(Boolean);if(ages.length!==children||ages.some(x=>!/^\d{1,2}$/.test(x)||Number(x)>17))return 'Укажите возраст каждого ребёнка от 0 до 17 лет через запятую.';}
  const validDate=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&!Number.isNaN(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
  for(const d of [data.dateFrom,data.dateTo].filter(Boolean)){if(!validDate(d))return 'Проверьте даты поездки.';if(d<today)return 'Дата поездки не может быть в прошлом.';}
  if(data.dateFrom&&data.dateTo&&data.dateTo<data.dateFrom)return 'Дата окончания должна быть не раньше даты начала.';
@@ -29,7 +30,7 @@ export function validateRequest(data,today=todayMoscow(),delivery=false){
  const contact=String(data.contact||'').trim();
  if(delivery&&(!data.name?.trim()||!contact))return 'Для ответа укажите имя и контакт.';
  if(contact&&data.method==='email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact))return 'Проверьте адрес электронной почты.';
- if(contact&&data.method==='phone'&&!/^\+?[\d()\s-]{7,25}$/.test(contact))return 'Проверьте номер телефона.';
+ if(contact&&data.method==='phone'&&(!/^\+?[\d()\s-]{7,25}$/.test(contact)||!/^\d{7,15}$/.test(contact.replace(/\D/g,''))))return 'Проверьте номер телефона.';
  if(contact&&data.method==='telegram'&&!/^@?[a-zA-Z][a-zA-Z0-9_]{4,31}$/.test(contact))return 'Укажите имя Telegram, например @username, или выберите другой способ связи.';
  if(delivery&&!data.consent)return 'Для отправки необходимо согласие на обработку данных.';
  return '';
