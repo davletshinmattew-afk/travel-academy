@@ -1,6 +1,10 @@
 import {todayMoscow,validateRequest,composeRequest} from './domain.mjs';
 const $=id=>document.getElementById(id);
 const form=$('trip-request'),f=form.elements;
+const mobileItem=document.createElement('li');
+mobileItem.className='request-menu-item';
+mobileItem.append(document.querySelector('.mobile-contact'));
+$('site-menu').append(mobileItem);
 const managers={
  maria:{name:'Марии',with:'Марией',telegram:'marymoshkova',phone:'+79211260064'},
  julia:{name:'Юлии',with:'Юлией',telegram:'Julya_supernova',phone:'+79268867041'}
@@ -80,10 +84,6 @@ if(typeof navigator.share==='function'){
  };
 }
 form.hidden=false;
-if('IntersectionObserver' in window){
- const obs=new IntersectionObserver(rows=>document.body.classList.toggle('form-visible',rows.some(row=>row.isIntersecting)));
- obs.observe($('request'));
-}
 const thumbs=Array.from(document.querySelectorAll('.gallery-thumb'));
 if(thumbs.length){
  let index=0;
